@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教室・機材予約システム</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <h1>教室・機材予約システム</h1>
+
+        <section>
+            <h2>新規予約</h2>
+
+            <form id="bookingForm">
+                <label for="target">予約対象</label>
+                <select id="target" required>
+                    <option value="">選択してください</option>
+                     <option value="607教室">607教室</option>
+                     <option value="608教室">608教室</option>
+                    <option value="プロジェクター">プロジェクター</option>
+                    <option value="ノートPC">ノートPC</option>
+                </select>
+
+                <label for="date">予約日</label>
+                <input type="date" id="date" required>
+
+                <label for="startTime">開始時刻</label>
+                <input type="time" id="startTime" required>
+
+                <label for="endTime">終了時刻</label>
+                <input type="time" id="endTime" required>
+
+                <label for="name">予約者名</label>
+                <input type="text" id="name" required>
+
+                <button type="submit">予約する</button>
+            </form>
+
+            <p id="message" role="status"></p>
+        </section>
+
+        <section>
+            <h2>予約一覧</h2>
+            <div id="bookingList">
+                <p id="emptyMessage">予約はまだありません。</p>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
