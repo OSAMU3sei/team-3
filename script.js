@@ -3,6 +3,32 @@ const form = document.getElementById("bookingForm");
 const bookingList = document.getElementById("bookingList");
 const message = document.getElementById("message");
 
+function addThirtyMinuteOptions(selectId) {
+    const select = document.getElementById(selectId);
+
+    for (let hour = 0; hour < 24; hour += 1) {
+        for (const minute of [0, 30]) {
+            const time = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+            const option = document.createElement("option");
+            option.value = time;
+            option.textContent = time;
+            select.appendChild(option);
+        }
+    }
+}
+
+function isThirtyMinuteTime(time) {
+    if (!/^\d{2}:\d{2}$/.test(time)) {
+        return false;
+    }
+
+    const [hour, minute] = time.split(":").map(Number);
+    return hour >= 0 && hour <= 23 && (minute === 0 || minute === 30);
+}
+
+addThirtyMinuteOptions("startTime");
+addThirtyMinuteOptions("endTime");
+
 form.addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -14,6 +40,12 @@ form.addEventListener("submit", function (event) {
     const name = document.getElementById("name").value.trim();
 
     // 入力チェック
+    if (!isThirtyMinuteTime(startTime) || !isThirtyMinuteTime(endTime)) {
+        message.textContent = "開始時刻と終了時刻は30分単位で選択してください。";
+        message.className = "error";
+        return;
+    }
+
     if (startTime >= endTime) {
         message.textContent = "終了時刻は開始時刻より後にしてください。";
         message.className = "error";
