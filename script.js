@@ -1,0 +1,62 @@
+
+const form = document.getElementById("bookingForm");
+const bookingList = document.getElementById("bookingList");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    // 入力情報を取得
+    const target = document.getElementById("target").value;
+    const date = document.getElementById("date").value;
+    const startTime = document.getElementById("startTime").value;
+    const endTime = document.getElementById("endTime").value;
+    const name = document.getElementById("name").value.trim();
+
+    // 入力チェック
+    if (startTime >= endTime) {
+        message.textContent = "終了時刻は開始時刻より後にしてください。";
+        message.className = "error";
+        return;
+    }
+
+    if (!name) {
+        message.textContent = "予約者名を入力してください。";
+        message.className = "error";
+        return;
+    }
+
+    // 初期メッセージを削除
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    if (emptyMessage) {
+        emptyMessage.remove();
+    }
+
+    // 予約情報の表示要素を作成
+    const bookingItem = document.createElement("div");
+    bookingItem.className = "booking-item";
+
+    const details = [
+        `予約対象：${target}`,
+        `予約日：${date}`,
+        `利用時間：${startTime} ～ ${endTime}`,
+        `予約者：${name}`
+    ];
+
+    details.forEach(function (detail) {
+        const p = document.createElement("p");
+        p.textContent = detail;
+        bookingItem.appendChild(p);
+    });
+
+    // 予約一覧に追加
+    bookingList.appendChild(bookingItem);
+
+    // 完了メッセージを表示
+    message.textContent = "予約が完了しました！";
+    message.className = "success";
+
+    // フォームを初期化
+    form.reset();
+});
