@@ -1,0 +1,7 @@
+[
+  { "id": 1, "target": "607教室", "booking_date": "2026-12-11", "start_time": "10:00:00", "end_time": "11:00:00", "name": "田中" },
+  { "id": 2, "target": "607教室", "booking_date": "2026-12-11", "start_time": "11:00:00", "end_time": "12:00:00", "name": "佐藤" },
+  { "id": 3, "target": "608教室", "booking_date": "2026-12-11", "start_time": "13:20:00", "end_time": "14:50:00", "name": "鈴木" },
+  { "id": 4, "target": "プロジェクター", "booking_date": "2026-12-12", "start_time": "09:20:00", "end_time": "10:50:00", "name": "高橋" },
+  { "id": 5, "target": "ノートPC", "booking_date": "2026-12-12", "start_time": "15:00:00", "end_time": "16:30:00", "name": "伊藤" }
+]
