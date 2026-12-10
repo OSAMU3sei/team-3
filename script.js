@@ -2,6 +2,41 @@
 const form = document.getElementById("bookingForm");
 const bookingList = document.getElementById("bookingList");
 const message = document.getElementById("message");
+const equipmentStatusList = document.getElementById("equipmentStatusList");
+
+const equipment = [
+    { name: "プロジェクター", status: "available", availableCount: 3 },
+    { name: "ノートPC", status: "available", availableCount: 10 }
+];
+const equipmentStatusLabels = {
+    loaned: "貸出中",
+    available: "貸出可能",
+    broken: "故障中"
+};
+
+function renderEquipmentStatus() {
+    equipmentStatusList.replaceChildren();
+
+    equipment.forEach(function (equipmentItem) {
+        const item = document.createElement("div");
+        item.className = "equipment-item";
+
+        const name = document.createElement("span");
+        name.className = "equipment-name";
+        name.textContent = equipmentItem.name;
+        const status = equipmentItem.availableCount === 0 ? "loaned" : equipmentItem.status;
+        const statusLabel = document.createElement("span");
+        statusLabel.className = `equipment-status equipment-status--${status}`;
+        statusLabel.textContent = equipmentStatusLabels[status];
+        const quantity = document.createElement("span");
+        quantity.className = "equipment-quantity";
+        quantity.textContent = `残り：${equipmentItem.availableCount}台`;
+        item.append(name, statusLabel, quantity);
+        equipmentStatusList.appendChild(item);
+    });
+}
+
+renderEquipmentStatus();
 
 function addThirtyMinuteOptions(selectId) {
     const select = document.getElementById(selectId);
@@ -38,6 +73,9 @@ form.addEventListener("submit", function (event) {
     const startTime = document.getElementById("startTime").value;
     const endTime = document.getElementById("endTime").value;
     const name = document.getElementById("name").value.trim();
+    const bookedEquipment = equipment.find(function (item) {
+        return item.name === target;
+    });
 
     // 入力チェック
     if (!isThirtyMinuteTime(startTime) || !isThirtyMinuteTime(endTime)) {
@@ -54,6 +92,12 @@ form.addEventListener("submit", function (event) {
 
     if (!name) {
         message.textContent = "予約者名を入力してください。";
+        message.className = "error";
+        return;
+    }
+
+    if (bookedEquipment && bookedEquipment.availableCount <= 0) {
+        message.textContent = `${target}は貸出可能な機材がありません。`;
         message.className = "error";
         return;
     }
@@ -84,6 +128,11 @@ form.addEventListener("submit", function (event) {
 
     // 予約一覧に追加
     bookingList.appendChild(bookingItem);
+
+    if (bookedEquipment) {
+        bookedEquipment.availableCount -= 1;
+        renderEquipmentStatus();
+    }
 
     // 完了メッセージを表示
     message.textContent = "予約が完了しました！";
