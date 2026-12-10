@@ -1,12 +1,12 @@
-
+let bookings = [];
 const form = document.getElementById("bookingForm");
 const bookingList = document.getElementById("bookingList");
 const message = document.getElementById("message");
 const equipmentStatusList = document.getElementById("equipmentStatusList");
 
 const equipment = [
-    { name: "プロジェクター", status: "available", availableCount: 3 },
-    { name: "ノートPC", status: "available", availableCount: 10 }
+    { name: "プロジェクター", status: "available", availableCount: 3, totalCount: 3 },
+    { name: "ノートPC", status: "available", availableCount: 10, totalCount: 10 }
 ];
 const equipmentStatusLabels = {
     loaned: "貸出中",
@@ -61,6 +61,27 @@ function isThirtyMinuteTime(time) {
     return hour >= 0 && hour <= 23 && (minute === 0 || minute === 30);
 }
 
+// 予約1件分の表示要素を作って一覧に追加する（フォーム登録とダミー表示で共用）
+function addBookingItem(target, date, startTime, endTime, name) {
+    const bookingItem = document.createElement("div");
+    bookingItem.className = "booking-item";
+
+    const details = [
+        `予約対象：${target}`,
+        `予約日：${date}`,
+        `利用時間：${startTime} ～ ${endTime}`,
+        `予約者：${name}`
+    ];
+
+    details.forEach(function (detail) {
+        const p = document.createElement("p");
+        p.textContent = detail;
+        bookingItem.appendChild(p);
+    });
+
+    bookingList.appendChild(bookingItem);
+}
+
 addThirtyMinuteOptions("startTime");
 addThirtyMinuteOptions("endTime");
 
@@ -102,6 +123,22 @@ form.addEventListener("submit", function (event) {
         return;
     }
 
+    // ダブルブッキングチェック（同じ対象・同じ日・時間帯が重なる予約を数える）
+    const overlapCount = bookings.filter(function (b) {
+        return b.target === target
+            && b.booking_date === date
+            && startTime < b.end_time.slice(0, 5)
+            && endTime > b.start_time.slice(0, 5);
+    }).length;
+
+    const limit = bookedEquipment ? bookedEquipment.totalCount : 1;
+
+    if (overlapCount >= limit) {
+        message.textContent = "その時間帯は既に予約が入っています。";
+        message.className = "error";
+        return;
+    }
+
     // 初期メッセージを削除
     const emptyMessage = document.getElementById("emptyMessage");
 
@@ -109,25 +146,16 @@ form.addEventListener("submit", function (event) {
         emptyMessage.remove();
     }
 
-    // 予約情報の表示要素を作成
-    const bookingItem = document.createElement("div");
-    bookingItem.className = "booking-item";
-
-    const details = [
-        `予約対象：${target}`,
-        `予約日：${date}`,
-        `利用時間：${startTime} ～ ${endTime}`,
-        `予約者：${name}`
-    ];
-
-    details.forEach(function (detail) {
-        const p = document.createElement("p");
-        p.textContent = detail;
-        bookingItem.appendChild(p);
+    // 予約を保持して一覧に追加
+    bookings.push({
+        target: target,
+        booking_date: date,
+        start_time: startTime + ":00",
+        end_time: endTime + ":00",
+        name: name
     });
 
-    // 予約一覧に追加
-    bookingList.appendChild(bookingItem);
+    addBookingItem(target, date, startTime, endTime, name);
 
     if (bookedEquipment) {
         bookedEquipment.availableCount -= 1;
@@ -141,3 +169,21 @@ form.addEventListener("submit", function (event) {
     // フォームを初期化
     form.reset();
 });
+
+// ダミーデータ（dummy.json）を読み込んで一覧に表示する
+fetch("dummy.json")
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+        bookings = data;
+
+        const emptyMessage = document.getElementById("emptyMessage");
+
+        if (emptyMessage && data.length > 0) {
+            emptyMessage.remove();
+        }
+
+        data.forEach(function (b) {
+            addBookingItem(b.target, b.booking_date, b.start_time.slice(0, 5), b.end_time.slice(0, 5), b.name);
+        });
+    })
+    .catch(function (e) { console.error(e); });
