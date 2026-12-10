@@ -3,11 +3,14 @@ const form = document.getElementById("bookingForm");
 const bookingList = document.getElementById("bookingList");
 const message = document.getElementById("message");
 const equipmentStatusList = document.getElementById("equipmentStatusList");
+const roomStatusList = document.getElementById("roomStatusList");
 
 const equipment = [
     { name: "プロジェクター", status: "available", availableCount: 3 },
     { name: "ノートPC", status: "available", availableCount: 10 }
 ];
+const rooms = ["607教室", "608教室"];
+const reservations = [];
 const equipmentStatusLabels = {
     loaned: "貸出中",
     available: "貸出可能",
@@ -37,6 +40,37 @@ function renderEquipmentStatus() {
 }
 
 renderEquipmentStatus();
+
+function renderRoomStatus() {
+    roomStatusList.replaceChildren();
+
+    const now = new Date();
+    const currentDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+    rooms.forEach(function (room) {
+        const isLoaned = reservations.some(function (reservation) {
+            return reservation.target === room
+                && reservation.date === currentDate
+                && reservation.startTime <= currentTime
+                && reservation.endTime > currentTime;
+        });
+        const status = isLoaned ? "loaned" : "available";
+        const item = document.createElement("div");
+        item.className = "room-item";
+
+        const name = document.createElement("span");
+        name.textContent = room;
+        const statusLabel = document.createElement("span");
+        statusLabel.className = `equipment-status equipment-status--${status}`;
+        statusLabel.textContent = equipmentStatusLabels[status];
+        item.append(name, statusLabel);
+        roomStatusList.appendChild(item);
+    });
+}
+
+renderRoomStatus();
+setInterval(renderRoomStatus, 60 * 1000);
 
 function addThirtyMinuteOptions(selectId) {
     const select = document.getElementById(selectId);
@@ -128,6 +162,9 @@ form.addEventListener("submit", function (event) {
 
     // 予約一覧に追加
     bookingList.appendChild(bookingItem);
+
+    reservations.push({ target, date, startTime, endTime });
+    renderRoomStatus();
 
     if (bookedEquipment) {
         bookedEquipment.availableCount -= 1;
