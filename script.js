@@ -4,7 +4,17 @@ const bookingList = document.getElementById("bookingList");
 const message = document.getElementById("message");
 const equipmentStatusList = document.getElementById("equipmentStatusList");
 const roomStatusList = document.getElementById("roomStatusList");
+const customTimeFields = document.getElementById("customTimeFields");
+const periodTimeFields = document.getElementById("periodTimeFields");
 
+const periods = [
+    { number: 1, start: "09:20", end: "10:50" },
+    { number: 2, start: "11:00", end: "12:30" },
+    { number: 3, start: "13:20", end: "14:50" },
+    { number: 4, start: "15:00", end: "16:30" },
+    { number: 5, start: "16:40", end: "18:10" },
+    { number: 6, start: "18:20", end: "19:50" }
+];
 const equipment = [
     { name: "プロジェクター", status: "available", availableCount: 3, totalCount: 3 },
     { name: "ノートPC", status: "available", availableCount: 10, totalCount: 10 }
@@ -72,28 +82,85 @@ function renderRoomStatus() {
 renderRoomStatus();
 setInterval(renderRoomStatus, 60 * 1000);
 
-function addThirtyMinuteOptions(selectId) {
-    const select = document.getElementById(selectId);
+function addTimeOptions(hourSelectId, minuteSelectId) {
+    const hourSelect = document.getElementById(hourSelectId);
+    const minuteSelect = document.getElementById(minuteSelectId);
 
-    for (let hour = 0; hour < 24; hour += 1) {
-        for (const minute of [0, 30]) {
-            const time = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-            const option = document.createElement("option");
-            option.value = time;
-            option.textContent = time;
-            select.appendChild(option);
-        }
+    for (let hour = 8; hour <= 20; hour += 1) {
+        const option = document.createElement("option");
+        option.value = String(hour).padStart(2, "0");
+        option.textContent = option.value;
+        hourSelect.appendChild(option);
     }
+
+    function updateMinuteOptions() {
+        const selectedMinute = minuteSelect.value;
+        while (minuteSelect.options.length > 1) {
+            minuteSelect.remove(1);
+        }
+
+        const availableMinutes = hourSelect.value === "20" ? [0] : [0, 30];
+        availableMinutes.forEach(function (minute) {
+            const option = document.createElement("option");
+            option.value = String(minute).padStart(2, "0");
+            option.textContent = option.value;
+            minuteSelect.appendChild(option);
+        });
+
+        minuteSelect.value = availableMinutes.some(function (minute) {
+            return String(minute).padStart(2, "0") === selectedMinute;
+        }) ? selectedMinute : "";
+    }
+
+    updateMinuteOptions();
+    hourSelect.addEventListener("change", updateMinuteOptions);
 }
 
-function isThirtyMinuteTime(time) {
+function isThirtyMinuteTime(hour, minute) {
+    const time = `${hour}:${minute}`;
+
     if (!/^\d{2}:\d{2}$/.test(time)) {
         return false;
     }
 
-    const [hour, minute] = time.split(":").map(Number);
-    return hour >= 0 && hour <= 23 && (minute === 0 || minute === 30);
+    const numericHour = Number(hour);
+    return numericHour >= 8 && numericHour <= 20
+        && (minute === "00" || (minute === "30" && numericHour < 20));
 }
+
+function addPeriodOptions() {
+    ["startPeriod", "endPeriod"].forEach(function (selectId) {
+        const select = document.getElementById(selectId);
+        periods.forEach(function (period) {
+            const option = document.createElement("option");
+            option.value = String(period.number);
+            option.textContent = `${period.number}限（${period.start}～${period.end}）`;
+            select.appendChild(option);
+        });
+    });
+}
+
+function updateTimeMode() {
+    const isPeriodMode = document.querySelector('input[name="timeMode"]:checked').value === "period";
+    customTimeFields.hidden = isPeriodMode;
+    periodTimeFields.hidden = !isPeriodMode;
+
+    customTimeFields.querySelectorAll("select").forEach(function (select) {
+        select.disabled = isPeriodMode;
+    });
+    periodTimeFields.querySelectorAll("select").forEach(function (select) {
+        select.disabled = !isPeriodMode;
+    });
+}
+
+addTimeOptions("startHour", "startMinute");
+addTimeOptions("endHour", "endMinute");
+addPeriodOptions();
+updateTimeMode();
+
+document.querySelectorAll('input[name="timeMode"]').forEach(function (radio) {
+    radio.addEventListener("change", updateTimeMode);
+});
 
 // 予約1件分の表示要素を作って一覧に追加する（フォーム登録とダミー表示で共用）
 function addBookingItem(target, date, startTime, endTime, name) {
@@ -116,27 +183,56 @@ function addBookingItem(target, date, startTime, endTime, name) {
     bookingList.appendChild(bookingItem);
 }
 
-addThirtyMinuteOptions("startTime");
-addThirtyMinuteOptions("endTime");
-
 form.addEventListener("submit", function (event) {
     event.preventDefault();
 
     // 入力情報を取得
     const target = document.getElementById("target").value;
     const date = document.getElementById("date").value;
-    const startTime = document.getElementById("startTime").value;
-    const endTime = document.getElementById("endTime").value;
+    const startHour = document.getElementById("startHour").value;
+    const startMinute = document.getElementById("startMinute").value;
+    const endHour = document.getElementById("endHour").value;
+    const endMinute = document.getElementById("endMinute").value;
+    const isPeriodMode = document.querySelector('input[name="timeMode"]:checked').value === "period";
+    let startTime;
+    let endTime;
     const name = document.getElementById("name").value.trim();
     const bookedEquipment = equipment.find(function (item) {
         return item.name === target;
     });
 
     // 入力チェック
-    if (!isThirtyMinuteTime(startTime) || !isThirtyMinuteTime(endTime)) {
-        message.textContent = "開始時刻と終了時刻は30分単位で選択してください。";
-        message.className = "error";
-        return;
+    if (isPeriodMode) {
+        const startPeriod = periods.find(function (period) {
+            return String(period.number) === document.getElementById("startPeriod").value;
+        });
+        const endPeriod = periods.find(function (period) {
+            return String(period.number) === document.getElementById("endPeriod").value;
+        });
+
+        if (!startPeriod || !endPeriod) {
+            message.textContent = "開始時限と終了時限を選択してください。";
+            message.className = "error";
+            return;
+        }
+
+        if (startPeriod.number > endPeriod.number) {
+            message.textContent = "終了時限は開始時限以降を選択してください。";
+            message.className = "error";
+            return;
+        }
+
+        startTime = startPeriod.start;
+        endTime = endPeriod.end;
+    } else {
+        if (!isThirtyMinuteTime(startHour, startMinute) || !isThirtyMinuteTime(endHour, endMinute)) {
+            message.textContent = "開始時刻と終了時刻は30分単位で選択してください。";
+            message.className = "error";
+            return;
+        }
+
+        startTime = `${startHour}:${startMinute}`;
+        endTime = `${endHour}:${endMinute}`;
     }
 
     if (startTime >= endTime) {
@@ -205,6 +301,7 @@ form.addEventListener("submit", function (event) {
 
     // フォームを初期化
     form.reset();
+    updateTimeMode();
 });
 
 // ダミーデータ（dummy.json）を読み込んで一覧に表示する
