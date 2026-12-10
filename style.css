@@ -117,16 +117,25 @@ button:hover {
     margin: 6px 0;
 }
 
-.equipment-item {
+.equipment-item,
+.room-item {
     display: grid;
-    grid-template-columns: 1fr auto auto;
     align-items: center;
     gap: 12px;
     padding: 12px 0;
     border-bottom: 1px solid #e5e7eb;
 }
 
-.equipment-item:last-child {
+.equipment-item {
+    grid-template-columns: 1fr auto auto;
+}
+
+.room-item {
+    grid-template-columns: 1fr auto;
+}
+
+.equipment-item:last-child,
+.room-item:last-child {
     border-bottom: none;
 }
 
