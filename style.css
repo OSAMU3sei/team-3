@@ -80,6 +80,45 @@ button:hover {
     margin: 6px 0;
 }
 
+.equipment-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.equipment-item:last-child {
+    border-bottom: none;
+}
+
+.equipment-status {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.equipment-quantity {
+    white-space: nowrap;
+}
+
+.equipment-status--loaned {
+    color: #92400e;
+    background-color: #fef3c7;
+}
+
+.equipment-status--available {
+    color: #166534;
+    background-color: #dcfce7;
+}
+
+.equipment-status--broken {
+    color: #991b1b;
+    background-color: #fee2e2;
+}
+
 #message {
     font-weight: bold;
 }
