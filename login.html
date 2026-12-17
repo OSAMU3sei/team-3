@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ログイン</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main style="display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; box-sizing: border-box;">
+    <div style="width: 100%; max-width: 400px; background: #ffffff; border: 1px solid #ddd; border-radius: 12px; padding: 32px 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); box-sizing: border-box;">
+      <h1 style="text-align: center; margin: 0 0 24px;">ログイン</h1>
+      <form id="loginForm">
+        <label style="display: block; margin-bottom: 16px;">名前
+          <input type="text" id="name" required style="display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px;">
+        </label>
+        <label style="display: block; margin-bottom: 24px;">パスワード
+          <input type="password" id="password" required style="display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px;">
+        </label>
+        <button type="submit" style="display: block; width: 100%; padding: 12px; border: none; border-radius: 8px; background: #2563eb; color: #ffffff; font-size: 16px; cursor: pointer;">ログイン</button>
+      </form>
+    </div>
+  </main>
+  <script>
+    const users = [
+      { name: "田中太郎", password: "password" }
+    ];
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const password = document.getElementById("password").value;
+
+      const user = users.find(function (u) {
+        return u.name === name && u.password === password;
+      });
+
+      if (!user) {
+        alert("名前かパスワードが違います");
+        return;
+      }
+
+      sessionStorage.setItem("loginName", user.name);
+      location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

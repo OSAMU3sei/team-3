@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -8,6 +7,12 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div style="position: fixed; top: 12px; right: 16px; display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid #ddd; border-radius: 999px; padding: 6px 8px 6px 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); font-size: 14px; z-index: 100;">
+        <span style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #2563eb; color: #fff; font-weight: bold;">田</span>
+        <span><strong>田中太郎</strong>でログイン中</span>
+        <span style="width: 8px; height: 8px; border-radius: 50%; background: #22c55e;"></span>
+        <button onclick="sessionStorage.removeItem('loginName'); location.href='login.html';" style="border: none; background: #f3f4f6; color: #000000; border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px;">ログアウト</button>
+    </div>
     <main>
         <h1>教室・機材予約システム</h1>
 
@@ -18,8 +23,8 @@
                 <label for="target">予約対象</label>
                 <select id="target" required>
                     <option value="">選択してください</option>
-                     <option value="607教室">607教室</option>
-                     <option value="608教室">608教室</option>
+                    <option value="607教室">607教室</option>
+                    <option value="608教室">608教室</option>
                     <option value="プロジェクター">プロジェクター</option>
                     <option value="ノートPC">ノートPC</option>
                 </select>
@@ -29,8 +34,8 @@
 
                 <fieldset class="time-mode">
                     <legend>時間の選び方</legend>
-                    <label><input type="radio" name="timeMode" value="period"> 時限で選択</label>
-                    <label><input type="radio" name="timeMode" value="custom" checked> 時刻をプルダウンで選択</label>
+                    <label><input type="radio" name="timeMode" value="period" checked> 時限で選択</label>
+                    <label><input type="radio" name="timeMode" value="custom"> 時刻をプルダウンで選択</label>
                 </fieldset>
 
                 <div id="customTimeFields" class="time-choice-fields">
@@ -56,15 +61,15 @@
                 </div>
 
                 <div id="periodTimeFields" class="time-choice-fields" hidden>
-                    <label for="startPeriod">開始時限</label>
-                    <select id="startPeriod" required disabled>
-                        <option value="">時限を選択してください</option>
-                    </select>
-
-                    <label for="endPeriod">終了時限</label>
-                    <select id="endPeriod" required disabled>
-                        <option value="">時限を選択してください</option>
-                    </select>
+                    <div class="period-selector" role="group" aria-labelledby="startPeriodLabel">
+                        <span id="startPeriodLabel" class="field-label">開始時限</span>
+                        <div id="startPeriodButtons" class="period-buttons"></div>
+                    </div>
+                    <div class="period-selector" role="group" aria-labelledby="endPeriodLabel">
+                        <span id="endPeriodLabel" class="field-label">終了時限</span>
+                        <div id="endPeriodButtons" class="period-buttons"></div>
+                    </div>
+                    <p class="period-selection-help">終了時限を選ぶと、開始時限から終了時限までを予約します。</p>
                 </div>
 
                 <label for="name">予約者名</label>

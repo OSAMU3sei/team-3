@@ -176,3 +176,31 @@ button:hover {
 .error {
     color: #dc2626;
 }
+
+.period-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.period-button {
+    background: #ffffff;
+    color: #333333;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.period-button[aria-pressed="true"] {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.period-button:disabled {
+    background: #f3f4f6;
+    color: #9ca3af;
+    border-color: #d1d5db;
+    cursor: not-allowed;
+}
