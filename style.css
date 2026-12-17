@@ -90,6 +90,22 @@ input[type="radio"] {
     flex: 1;
 }
 
+.period-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field-label {
+    font-weight: bold;
+}
+
+.period-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 8px;
+}
+
 button {
     margin-top: 10px;
     padding: 12px;
@@ -103,6 +119,37 @@ button {
 
 button:hover {
     background-color: #1d4ed8;
+}
+
+.period-button {
+    margin-top: 0;
+    padding: 10px 8px;
+    background-color: white;
+    color: #333;
+    border: 1px solid #cbd5e1;
+    white-space: pre-line;
+}
+
+.period-button:hover {
+    background-color: #eff6ff;
+}
+
+.period-button[aria-pressed="true"] {
+    background-color: #dbeafe;
+    border-color: #2563eb;
+    color: #1d4ed8;
+}
+
+.period-button:disabled {
+    background-color: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+
+.period-selection-help {
+    margin: 0;
+    color: #4b5563;
+    font-size: 14px;
 }
 
 .booking-item {
