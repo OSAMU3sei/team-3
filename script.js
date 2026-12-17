@@ -319,3 +319,4 @@ if (emptyMessage && dummyBookings.length > 0) {
 dummyBookings.forEach(function (b) {
     addBookingItem(b.target, b.booking_date, b.start_time.slice(0, 5), b.end_time.slice(0, 5), b.name);
 });
+// 修正
