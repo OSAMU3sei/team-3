@@ -1,99 +1,48 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>教室・機材予約システム</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ログイン</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main>
-        <h1>教室・機材予約システム</h1>
+  <main style="display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; box-sizing: border-box;">
+    <div style="width: 100%; max-width: 400px; background: #ffffff; border: 1px solid #ddd; border-radius: 12px; padding: 32px 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); box-sizing: border-box;">
+      <h1 style="text-align: center; margin: 0 0 24px;">ログイン</h1>
+      <form id="loginForm">
+        <label style="display: block; margin-bottom: 16px;">名前
+          <input type="text" id="name" required style="display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px;">
+        </label>
+        <label style="display: block; margin-bottom: 24px;">パスワード
+          <input type="password" id="password" required style="display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px;">
+        </label>
+        <button type="submit" style="display: block; width: 100%; padding: 12px; border: none; border-radius: 8px; background: #2563eb; color: #ffffff; font-size: 16px; cursor: pointer;">ログイン</button>
+      </form>
+    </div>
+  </main>
+  <script>
+    const users = [
+      { name: "田中太郎", password: "password" }
+    ];
 
-        <section>
-            <h2>新規予約</h2>
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const password = document.getElementById("password").value;
 
-            <form id="bookingForm">
-                <label for="target">予約対象</label>
-                <select id="target" required>
-                    <option value="">選択してください</option>
-                     <option value="607教室">607教室</option>
-                     <option value="608教室">608教室</option>
-                    <option value="プロジェクター">プロジェクター</option>
-                    <option value="ノートPC">ノートPC</option>
-                </select>
+      const user = users.find(function (u) {
+        return u.name === name && u.password === password;
+      });
 
-                <label for="date">予約日</label>
-                <input type="date" id="date" required>
+      if (!user) {
+        alert("名前かパスワードが違います");
+        return;
+      }
 
-                <fieldset class="time-mode">
-                    <legend>時間の選び方</legend>
-                    <label><input type="radio" name="timeMode" value="period"> 時限で選択</label>
-                    <label><input type="radio" name="timeMode" value="custom" checked> 時刻をプルダウンで選択</label>
-                </fieldset>
-
-                <div id="customTimeFields" class="time-choice-fields">
-                    <label for="startHour">開始時刻</label>
-                    <div class="time-selects">
-                        <select id="startHour" aria-label="開始時刻（時）" required>
-                            <option value="">時</option>
-                        </select>
-                        <select id="startMinute" aria-label="開始時刻（分）" required>
-                            <option value="">分</option>
-                        </select>
-                    </div>
-
-                    <label for="endHour">終了時刻</label>
-                    <div class="time-selects">
-                        <select id="endHour" aria-label="終了時刻（時）" required>
-                            <option value="">時</option>
-                        </select>
-                        <select id="endMinute" aria-label="終了時刻（分）" required>
-                            <option value="">分</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div id="periodTimeFields" class="time-choice-fields" hidden>
-                    <label for="startPeriod">開始時限</label>
-                    <select id="startPeriod" required disabled>
-                        <option value="">時限を選択してください</option>
-                    </select>
-
-                    <label for="endPeriod">終了時限</label>
-                    <select id="endPeriod" required disabled>
-                        <option value="">時限を選択してください</option>
-                    </select>
-                </div>
-
-                <label for="name">予約者名</label>
-                <input type="text" id="name" required>
-
-                <button type="submit">予約する</button>
-            </form>
-
-            <p id="message" role="status"></p>
-        </section>
-
-        <section>
-            <h2>機材の状況</h2>
-            <div id="equipmentStatusList"></div>
-        </section>
-
-        <section>
-            <h2>教室の状況</h2>
-            <div id="roomStatusList"></div>
-        </section>
-
-        <section>
-            <h2>予約一覧</h2>
-            <div id="bookingList">
-                <p id="emptyMessage">予約はまだありません。</p>
-            </div>
-        </section>
-    </main>
-
-    <script src="script.js"></script>
+      sessionStorage.setItem("loginName", user.name);
+      location.href = "index.html";
+    });
+  </script>
 </body>
 </html>
