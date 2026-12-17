@@ -21,6 +21,8 @@ const equipment = [
 ];
 const rooms = ["607教室", "608教室"];
 const reservations = [];
+let selectedStartPeriod = null;
+let selectedEndPeriod = null;
 const equipmentStatusLabels = {
     loaned: "貸出中",
     available: "貸出可能",
@@ -129,14 +131,53 @@ function isThirtyMinuteTime(hour, minute) {
 }
 
 function addPeriodOptions() {
-    ["startPeriod", "endPeriod"].forEach(function (selectId) {
-        const select = document.getElementById(selectId);
-        periods.forEach(function (period) {
-            const option = document.createElement("option");
-            option.value = String(period.number);
-            option.textContent = `${period.number}限（${period.start}～${period.end}）`;
-            select.appendChild(option);
+    const startPeriodButtons = document.getElementById("startPeriodButtons");
+    const endPeriodButtons = document.getElementById("endPeriodButtons");
+    startPeriodButtons.replaceChildren();
+    endPeriodButtons.replaceChildren();
+
+    periods.forEach(function (period) {
+        const startButton = document.createElement("button");
+        startButton.type = "button";
+        startButton.className = "period-button";
+        startButton.dataset.periodNumber = String(period.number);
+        startButton.textContent = `${period.number}限\n${period.start}～${period.end}`;
+        startButton.addEventListener("click", function () {
+            selectedStartPeriod = period;
+
+            if (!selectedEndPeriod || selectedEndPeriod.number < period.number) {
+                selectedEndPeriod = period;
+            }
+
+            updatePeriodButtonStates();
         });
+
+        const endButton = document.createElement("button");
+        endButton.type = "button";
+        endButton.className = "period-button";
+        endButton.dataset.periodNumber = String(period.number);
+        endButton.textContent = `${period.number}限\n${period.start}～${period.end}`;
+        endButton.addEventListener("click", function () {
+            selectedEndPeriod = period;
+            updatePeriodButtonStates();
+        });
+
+        startPeriodButtons.appendChild(startButton);
+        endPeriodButtons.appendChild(endButton);
+    });
+
+    updatePeriodButtonStates();
+}
+
+function updatePeriodButtonStates() {
+    document.querySelectorAll("#startPeriodButtons .period-button").forEach(function (button) {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.periodNumber) === selectedStartPeriod?.number));
+    });
+
+    document.querySelectorAll("#endPeriodButtons .period-button").forEach(function (button) {
+        const periodNumber = Number(button.dataset.periodNumber);
+        button.disabled = !selectedStartPeriod || periodNumber < selectedStartPeriod.number;
+        button.setAttribute("aria-pressed", String(periodNumber === selectedEndPeriod?.number));
     });
 }
 
@@ -203,27 +244,20 @@ form.addEventListener("submit", function (event) {
 
     // 入力チェック
     if (isPeriodMode) {
-        const startPeriod = periods.find(function (period) {
-            return String(period.number) === document.getElementById("startPeriod").value;
-        });
-        const endPeriod = periods.find(function (period) {
-            return String(period.number) === document.getElementById("endPeriod").value;
-        });
-
-        if (!startPeriod || !endPeriod) {
+        if (!selectedStartPeriod || !selectedEndPeriod) {
             message.textContent = "開始時限と終了時限を選択してください。";
             message.className = "error";
             return;
         }
 
-        if (startPeriod.number > endPeriod.number) {
+        if (selectedStartPeriod.number > selectedEndPeriod.number) {
             message.textContent = "終了時限は開始時限以降を選択してください。";
             message.className = "error";
             return;
         }
 
-        startTime = startPeriod.start;
-        endTime = endPeriod.end;
+        startTime = selectedStartPeriod.start;
+        endTime = selectedEndPeriod.end;
     } else {
         if (!isThirtyMinuteTime(startHour, startMinute) || !isThirtyMinuteTime(endHour, endMinute)) {
             message.textContent = "開始時刻と終了時刻は30分単位で選択してください。";
@@ -301,6 +335,9 @@ form.addEventListener("submit", function (event) {
 
     // フォームを初期化
     form.reset();
+    selectedStartPeriod = null;
+    selectedEndPeriod = null;
+    addPeriodOptions();
     updateTimeMode();
 });
 

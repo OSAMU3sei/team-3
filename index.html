@@ -29,8 +29,8 @@
 
                 <fieldset class="time-mode">
                     <legend>時間の選び方</legend>
-                    <label><input type="radio" name="timeMode" value="period"> 時限で選択</label>
-                    <label><input type="radio" name="timeMode" value="custom" checked> 時刻をプルダウンで選択</label>
+                    <label><input type="radio" name="timeMode" value="period" checked> 時限で選択</label>
+                    <label><input type="radio" name="timeMode" value="custom"> 時刻をプルダウンで選択</label>
                 </fieldset>
 
                 <div id="customTimeFields" class="time-choice-fields">
@@ -56,15 +56,15 @@
                 </div>
 
                 <div id="periodTimeFields" class="time-choice-fields" hidden>
-                    <label for="startPeriod">開始時限</label>
-                    <select id="startPeriod" required disabled>
-                        <option value="">時限を選択してください</option>
-                    </select>
-
-                    <label for="endPeriod">終了時限</label>
-                    <select id="endPeriod" required disabled>
-                        <option value="">時限を選択してください</option>
-                    </select>
+                    <div class="period-selector" role="group" aria-labelledby="startPeriodLabel">
+                        <span id="startPeriodLabel" class="field-label">開始時限</span>
+                        <div id="startPeriodButtons" class="period-buttons"></div>
+                    </div>
+                    <div class="period-selector" role="group" aria-labelledby="endPeriodLabel">
+                        <span id="endPeriodLabel" class="field-label">終了時限</span>
+                        <div id="endPeriodButtons" class="period-buttons"></div>
+                    </div>
+                    <p class="period-selection-help">終了時限を選ぶと、開始時限から終了時限までを予約します。</p>
                 </div>
 
                 <label for="name">予約者名</label>
